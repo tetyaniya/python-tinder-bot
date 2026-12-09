@@ -37,13 +37,37 @@ async def gpt_dialog(update, context):
     answer = await chatgpt.send_question(prompt, text)
     await send_text(update, context, answer)
 
+async def date(update, context):
+    dialog.mode = "date"
+    msg = load_message("date")
+    await send_photo(update, context, "date")
+    await send_text_buttons(update, context, msg, {
+        "date_grande": "Аріана Гранде",
+        "date_robbie": "Марго Роббі",
+        "date_zendaya": "Зендея",
+        "date_gosling": "Райан Гослінг",
+        "date_hardy": "Том Харді",
+    })
+
+async def date_button(update, context):
+    query = update.callback_query.data
+    await update.callback_query.answer()
+    await send_photo(update, context, query)
+    await send_text(update, context, "Гарний вибір.🔥 Запросіть на побачення за 5 повідомлень")
+    prompt = load_prompt(query)
+    chatgpt.set_prompt(prompt)
+
+async def date_dialog(update, context):
+    text = update.message.text
+    my_message = await send_text(update, context, "Набирає повідомлення...")
+    answer = await chatgpt.add_message(text)
+    await my_message.edit_text(answer)
+
 async def hello(update, context):
     if dialog.mode == "gpt":
         await gpt_dialog(update, context)
-    # await send_text_buttons(update, context, "Hello " + update.message.text, {
-    #     "start": "START",
-    #     "stop": "STOP",
-    # })
+    elif dialog.mode == "date":
+        await date_dialog(update, context)
 
 # async def buttons_handler(update, context):
 #     query = update.callback_query.data
@@ -60,6 +84,7 @@ chatgpt = ChatGptService(token=OPEN_AI_TOKEN)
 app = ApplicationBuilder().token(TOKEN).build()
 app.add_handler(CommandHandler("start", start))
 app.add_handler(CommandHandler("gpt", gpt))
+app.add_handler(CommandHandler("date", date))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, hello))
-# app.add_handler(CallbackQueryHandler(buttons_handler))
+app.add_handler(CallbackQueryHandler(date_button, pattern="^date_.*"))
 app.run_polling()
