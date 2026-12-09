@@ -10,30 +10,56 @@ from dotenv import load_dotenv
 load_dotenv()
 
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
+OPEN_AI_TOKEN = os.environ["OPEN_AI_TOKEN"]
 
 async def start(update, context):
-    # await send_photo(update, context, "avatar_main")
-    # await send_text(update, context, "Hello, user")
     msg = load_message("main")
+    await send_photo(update, context, "main")
     await send_text(update, context, msg)
-
-async def hello(update, context):
-    # await send_text(update, context, "Hello " + update.message.text)
-    await send_text_buttons(update, context, "Hello " + update.message.text, {
-        "start": "START",
-        "stop": "STOP",
+    await show_main_menu(update, context, {
+        "start": "Головне меню",
+        "profile": "Генерація Tinder-профіля 😎",
+        "opener": "Повідомлення для знайомства 🥰",
+        "message": "Переписка від вашого імені 😈",
+        "date": "Спілкування з зірками 🔥",
+        "gpt": "Задати питання ChatGPT 🧠",
     })
 
-async def buttons_handler(update, context):
-    query = update.callback_query.data
-    if query == "start":
-        await send_text(update, context, "Started")
-    elif query == "stop":
-        await send_text(update, context, "Stopped")
+async def gpt(update, context):
+    dialog.mode = "gpt"
+    await send_photo(update, context, "gpt")
+    msg = load_message("gpt")
+    await send_text(update, context, msg)
 
+async def gpt_dialog(update, context):
+    text = update.message.text
+    prompt = load_prompt("gpt")
+    answer = await chatgpt.send_question(prompt, text)
+    await send_text(update, context, answer)
+
+async def hello(update, context):
+    if dialog.mode == "gpt":
+        await gpt_dialog(update, context)
+    # await send_text_buttons(update, context, "Hello " + update.message.text, {
+    #     "start": "START",
+    #     "stop": "STOP",
+    # })
+
+# async def buttons_handler(update, context):
+#     query = update.callback_query.data
+#     if query == "start":
+#         await send_text(update, context, "Started")
+#     elif query == "stop":
+#         await send_text(update, context, "Stopped")
+
+dialog = Dialog()
+dialog.mode = None
+
+chatgpt = ChatGptService(token=OPEN_AI_TOKEN)
 
 app = ApplicationBuilder().token(TOKEN).build()
 app.add_handler(CommandHandler("start", start))
+app.add_handler(CommandHandler("gpt", gpt))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, hello))
-app.add_handler(CallbackQueryHandler(buttons_handler))
+# app.add_handler(CallbackQueryHandler(buttons_handler))
 app.run_polling()
