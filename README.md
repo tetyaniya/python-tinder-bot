@@ -4,10 +4,15 @@ A Telegram dating assistant built with Python as part of the JavaRush Python Mar
 
 ## Features
 
-- Telegram Bot API integration
-- Command and text message handling
-- Interactive inline buttons
-- Callback query handling
+- AI-powered dating profile generation
+- Personalized conversation openers
+- Conversation analysis and reply suggestions
+- Date invitation generation
+- Interactive celebrity dating simulations
+- Direct conversations with ChatGPT
+- Telegram Bot API and OpenAI API integration
+- Interactive commands and inline buttons
+- Conversation state management
 - Text templates and image resources
 - Secure token management using environment variables
 
@@ -36,7 +41,7 @@ uv venv
 uv pip install -r requirements.txt
 ```
 
-Create a `.env` file based on `.env.example` and add your Telegram bot token.
+Create a `.env` file based on `.env.example` and add your Telegram Bot and OpenAI API tokens.
 
 ## Run
 
@@ -46,6 +51,4 @@ uv run python bot.py
 
 ## Project Status
 
-🚧 In development.
-
-Planned features include OpenAI API integration, AI-generated dating profiles, conversation suggestions, and personalized messages.
+✅ All core features implemented.
